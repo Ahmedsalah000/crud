@@ -1,32 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
-export default function PostList() {
-  const [posts, setPosts] = useState([]);
+export default function PostList({ posts, loading, onUpdatePost, onDeletePost }) {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ title: '', content: '', author: '' });
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-
-  useEffect(() => {
-    fetchPosts();
-  }, []);
-
-  const fetchPosts = async () => {
-    try {
-      const response = await fetch('/api/posts');
-      if (response.ok) {
-        const data = await response.json();
-        setPosts(data);
-      }
-    } catch (error) {
-      console.error('Error fetching posts:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleEdit = (post) => {
     setEditingId(post._id);
@@ -45,9 +23,10 @@ export default function PostList() {
       });
 
       if (response.ok) {
+        const updatedPost = await response.json();
         setEditingId(null);
         setEditForm({ title: '', content: '', author: '' });
-        router.refresh();
+        onUpdatePost(updatedPost);
       } else {
         console.error('Failed to update post');
       }
@@ -65,7 +44,7 @@ export default function PostList() {
       });
 
       if (response.ok) {
-        router.refresh();
+        onDeletePost(id);
       } else {
         console.error('Failed to delete post');
       }

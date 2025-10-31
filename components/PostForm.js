@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
-export default function PostForm() {
+export default function PostForm({ onAddPost }) {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [author, setAuthor] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,10 +22,11 @@ export default function PostForm() {
       });
 
       if (response.ok) {
+        const newPost = await response.json();
         setTitle('');
         setContent('');
         setAuthor('');
-        router.refresh();
+        onAddPost(newPost);
       } else {
         console.error('Failed to create post');
       }
